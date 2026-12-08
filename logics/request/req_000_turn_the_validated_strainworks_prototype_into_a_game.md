@@ -1,12 +1,13 @@
 ## req_000_turn_the_validated_strainworks_prototype_into_a_game - Turn the validated Strainworks prototype into a game
 > From version: 0.0.0
 > Schema version: 1.0
-> Status: Draft
+> Status: In progress
 > Understanding: 90%
 > Confidence: 85%
 > Complexity: High
 > Theme: Game foundation
 > Reminder: Update status/understanding/confidence and linked backlog/task references when you edit this doc.
+> Indicators reviewed: 2026-12-08 09:58:48
 
 # AI Context
 - Summary: Carry the rules proven in prototype/index.html into a shared simulation, then a 3D view, without losing the ability to iterate by playing.
@@ -55,4 +56,3 @@
 # Executions
 | When | Runner | Run id | Title | State | PR | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-
