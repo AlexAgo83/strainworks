@@ -9,7 +9,7 @@ it("draws a thrown creature between ticks", async () => {
     const page = await browser.newPage({ viewport: { width: 375, height: 700 } });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.route("**/*", (route) => (route.request().url().startsWith("http://proto.test") ? route.fulfill({ body: html, contentType: "text/html" }) : route.abort()));
+    await page.route("**/*", (route) => (new URL(route.request().url()).origin === "http://proto.test" ? route.fulfill({ body: html, contentType: "text/html" }) : route.abort()));
     await page.goto("http://proto.test/");
     const out = await page.evaluate(() => {
       begin();

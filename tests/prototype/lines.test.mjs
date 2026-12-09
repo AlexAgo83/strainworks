@@ -10,7 +10,7 @@ it("builds a drawn line on release, bridges only what it crosses, and gives it u
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.route("**/*", (route) => (route.request().url().startsWith("http://proto.test") ? route.fulfill({ body: html, contentType: "text/html" }) : route.abort()));
+    await page.route("**/*", (route) => (new URL(route.request().url()).origin === "http://proto.test" ? route.fulfill({ body: html, contentType: "text/html" }) : route.abort()));
     await page.goto("http://proto.test/");
     // A belt running down, across the way of the lines drawn.
     const o = await page.evaluate(() => {

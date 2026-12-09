@@ -5,7 +5,7 @@ import { launch, pageHTML, pickTool } from "./harness.mjs";
 
 const serve = (page) =>
 	page.route("**/*", (route) =>
-		route.request().url().startsWith("http://proto.test")
+		new URL(route.request().url()).origin === "http://proto.test"
 			? route.fulfill({ body: pageHTML(), contentType: "text/html" })
 			: route.abort(),
 	);

@@ -10,7 +10,7 @@ it("gate behaves as the recorded prototype", async () => {
     const context = await browser.newContext({viewport:{width:375,height:700},hasTouch:true});
     const page = await context.newPage(), errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.route('**/*', r => r.request().url().startsWith('http://proto.test') ? r.fulfill({body:html,contentType:'text/html'}) : r.abort());
+    await page.route('**/*', r => new URL(r.request().url()).origin === 'http://proto.test' ? r.fulfill({body:html,contentType:'text/html'}) : r.abort());
     await page.goto('http://proto.test/');
     report('logic', JSON.stringify(await page.evaluate(() => {
       paused=true; const bad=[]; let n=0;

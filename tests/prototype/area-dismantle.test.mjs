@@ -10,7 +10,7 @@ it("takes down a whole rectangle from bare ground, and only a line from a buildi
 		const errors = [];
 		page.on("pageerror", (error) => errors.push(error.message));
 		await page.route("**/*", (route) =>
-			route.request().url().startsWith("http://proto.test")
+			new URL(route.request().url()).origin === "http://proto.test"
 				? route.fulfill({ body: pageHTML(), contentType: "text/html" })
 				: route.abort(),
 		);

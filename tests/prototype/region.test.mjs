@@ -14,9 +14,9 @@ it("shows the region's progress, crowns the hexagon that completes it once, and 
 		const errors = [];
 		page.on("pageerror", (error) => errors.push(error.message));
 		await page.route("**/*", (route) => {
-			const url = route.request().url();
-			if (!url.startsWith("http://proto.test")) return route.abort();
-			if (url.endsWith(".webp"))
+			const url = new URL(route.request().url());
+			if (url.origin !== "http://proto.test") return route.abort();
+			if (url.pathname.endsWith(".webp"))
 				return route.fulfill({ status: 404, body: "" });
 			return route.fulfill({ body: pageHTML(), contentType: "text/html" });
 		});

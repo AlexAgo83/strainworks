@@ -9,7 +9,7 @@ it("starts flat, and offers once to cut a curvature that slows the display", asy
 		const errors = [];
 		page.on("pageerror", (error) => errors.push(error.message));
 		await page.route("**/*", (route) =>
-			route.request().url().startsWith("http://proto.test")
+			new URL(route.request().url()).origin === "http://proto.test"
 				? route.fulfill({ body: pageHTML(), contentType: "text/html" })
 				: route.abort(),
 		);

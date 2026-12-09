@@ -11,13 +11,14 @@ it("lists every release under the game version and loads each one's notes when i
 		const fetched = [];
 		page.on("pageerror", (error) => errors.push(error.message));
 		await page.route("**/*", (route) => {
-			const url = route.request().url();
-			const notes = url.match(/\/changelogs\/([\w.]+\.md)$/);
+			const url = new URL(route.request().url());
+			if (url.origin !== "http://proto.test") return route.abort();
+			const notes = url.pathname.match(/^\/changelogs\/([\w.]+\.md)$/);
 			if (notes) {
 				fetched.push(notes[1]);
 				return route.fulfill({ body: readFileSync(new URL(`../../changelogs/${notes[1]}`, import.meta.url), "utf8"), contentType: "text/markdown" });
 			}
-			return url.startsWith("http://proto.test") ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort();
+			return route.fulfill({ body: pageHTML(), contentType: "text/html" });
 		});
 		await page.goto("http://proto.test/prototype/");
 		await page.click("#menu-toggle");

@@ -9,7 +9,7 @@ it("tells a box the core does not ask for, and a second gene waiting at the door
 		const errors = [];
 		page.on("pageerror", (error) => errors.push(error.message));
 		await page.route("**/*", (route) =>
-			route.request().url().startsWith("http://proto.test")
+			new URL(route.request().url()).origin === "http://proto.test"
 				? route.fulfill({ body: pageHTML(), contentType: "text/html" })
 				: route.abort(),
 		);

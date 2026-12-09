@@ -11,12 +11,12 @@ it("keeps and cycles the direction in hand", async () => {
     page.on("pageerror", (error) => errors.push(error.message));
     const framed = '<!doctype html><input id="outside" autofocus><iframe src="/game" style="width:950px;height:680px;border:0"></iframe>';
     await page.route("**/*", (route) => {
-      const url = route.request().url();
-      if (!url.startsWith("http://proto.test")) return route.abort();
-      return route.fulfill({ body: url.endsWith("/game") ? html : framed, contentType: "text/html" });
+      const url = new URL(route.request().url());
+      if (url.origin !== "http://proto.test") return route.abort();
+      return route.fulfill({ body: url.pathname === "/game" ? html : framed, contentType: "text/html" });
     });
     await page.goto("http://proto.test/");
-    const game = () => page.frames().find((frame) => frame.url().endsWith("/game"));
+    const game = () => page.frames().find((frame) => frame.url() === "http://proto.test/game");
     await game().waitForSelector('#tools [data-type="hand"]');
     await game().evaluate(() => {
       begin();

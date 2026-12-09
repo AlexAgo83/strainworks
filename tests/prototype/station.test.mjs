@@ -12,11 +12,11 @@ async function open(browser, { engine }) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.route("**/*", (route) => {
-    const url = route.request().url();
+    const url = new URL(route.request().url());
     const js = { contentType: "application/javascript", headers: { "access-control-allow-origin": "*" } };
-    if (url.includes("cdn.jsdelivr.net/npm/babylonjs@")) return engine ? route.fulfill({ path: ENGINE, ...js }) : route.abort();
-    if (url === "http://proto.test/prototype/station3d.js") return route.fulfill({ body: readFileSync(file("../../prototype/station3d.js")), ...js });
-    if (url.startsWith("http://proto.test")) return route.fulfill({ body: pageHTML(), contentType: "text/html" });
+    if (url.origin === "https://cdn.jsdelivr.net" && url.pathname.startsWith("/npm/babylonjs@")) return engine ? route.fulfill({ path: ENGINE, ...js }) : route.abort();
+    if (url.href === "http://proto.test/prototype/station3d.js") return route.fulfill({ body: readFileSync(file("../../prototype/station3d.js")), ...js });
+    if (url.origin === "http://proto.test") return route.fulfill({ body: pageHTML(), contentType: "text/html" });
     return route.abort();
   });
   await page.goto("http://proto.test/prototype/");

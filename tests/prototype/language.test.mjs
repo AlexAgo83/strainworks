@@ -5,7 +5,7 @@ import { launch, pageHTML } from "./harness.mjs";
 
 const serve = (page) =>
   page.route("**/*", (route) =>
-    route.request().url().startsWith("http://proto.test") ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort(),
+    new URL(route.request().url()).origin === "http://proto.test" ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort(),
   );
 
 // The French keys of the source: L('…') and L`…${x}…`, a template's holes written {}.

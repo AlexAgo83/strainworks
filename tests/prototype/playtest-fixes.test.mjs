@@ -7,7 +7,7 @@ async function open(browser, viewport = { width: 1280, height: 720 }) {
 	const errors = [];
 	page.on("pageerror", (error) => errors.push(error.message));
 	await page.route("**/*", (route) =>
-		route.request().url().startsWith("http://proto.test")
+		new URL(route.request().url()).origin === "http://proto.test"
 			? route.fulfill({ body: pageHTML(), contentType: "text/html" })
 			: route.abort(),
 	);

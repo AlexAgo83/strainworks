@@ -9,7 +9,7 @@ it("progression behaves as the recorded prototype", async () => {
     const page = await browser.newPage({viewport:{width:375,height:700},hasTouch:true}), errors = [];
     const body = pageHTML();
     page.on('pageerror', e => errors.push(e.message));
-    await page.route('**/*', r => r.request().url().startsWith('http://proto.test') ? r.fulfill({body,contentType:'text/html'}) : r.abort());
+    await page.route('**/*', r => new URL(r.request().url()).origin === 'http://proto.test' ? r.fulfill({body,contentType:'text/html'}) : r.abort());
     await page.goto('http://proto.test/');
     await page.evaluate(game => { paused = true; save = () => {}; localStorage.setItem('souche-proto-2', game); }, savedGame('v14'));
     await page.reload();
