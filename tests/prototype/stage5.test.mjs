@@ -9,7 +9,7 @@ it("deals isotope far out, packs heavy capsules and halves the next drone", asyn
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.route("**/*", (route) =>
-      route.request().url().startsWith("http://proto.test") ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort(),
+      new URL(route.request().url()).origin === "http://proto.test" ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort(),
     );
     await page.goto("http://proto.test/prototype/");
     const seen = await page.evaluate(() => {

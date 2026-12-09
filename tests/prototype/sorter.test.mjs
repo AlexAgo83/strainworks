@@ -9,7 +9,7 @@ it("sorter behaves as the recorded prototype", async () => {
   try {
     const page = await browser.newPage({viewport:{width:375,height:700},hasTouch:true}), errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.route('**/*', r => r.request().url().startsWith('http://proto.test') ? r.fulfill({body:html,contentType:'text/html'}) : r.abort());
+    await page.route('**/*', r => new URL(r.request().url()).origin === 'http://proto.test' ? r.fulfill({body:html,contentType:'text/html'}) : r.abort());
     await page.goto('http://proto.test/');
     report('routing', JSON.stringify(await page.evaluate(() => {
       paused = true; let cases = 0, bad = [];

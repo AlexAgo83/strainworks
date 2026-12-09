@@ -14,12 +14,12 @@ async function open(browser, { network = true, view3d = false } = {}) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.route("**/*", (route) => {
-    const url = route.request().url();
+    const url = new URL(route.request().url());
     const script = { contentType: "application/javascript", headers: { "access-control-allow-origin": "*" } };
-    if (url.includes("cdn.jsdelivr.net/npm/babylonjs@")) return network ? route.fulfill({ path: ENGINE, ...script }) : route.abort();
-    const part = PARTS.find((name) => url === `http://proto.test/prototype/${name}`);
+    if (url.origin === "https://cdn.jsdelivr.net" && url.pathname.startsWith("/npm/babylonjs@")) return network ? route.fulfill({ path: ENGINE, ...script }) : route.abort();
+    const part = PARTS.find((name) => url.href === `http://proto.test/prototype/${name}`);
     if (part) return route.fulfill({ path: file(`../../prototype/${part}`), ...script });
-    if (url.startsWith("http://proto.test")) return route.fulfill({ body: pageHTML(), contentType: "text/html" });
+    if (url.origin === "http://proto.test") return route.fulfill({ body: pageHTML(), contentType: "text/html" });
     return route.abort();
   });
   await page.goto("http://proto.test/prototype/");

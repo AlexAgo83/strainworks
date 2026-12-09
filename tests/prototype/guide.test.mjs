@@ -9,7 +9,7 @@ it("guides a new game to its first line into the core", async () => {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.route("**/*", (route) =>
-      route.request().url().startsWith("http://proto.test") ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort(),
+      new URL(route.request().url()).origin === "http://proto.test" ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort(),
     );
     await page.goto("http://proto.test/prototype/");
     const out = await page.evaluate(() => {
@@ -137,7 +137,7 @@ it("plays the guide on a new 3x3 core the way it shows, with short belts, to a f
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.route("**/*", (route) =>
-      route.request().url().startsWith("http://proto.test") ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort(),
+      new URL(route.request().url()).origin === "http://proto.test" ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort(),
     );
     await page.goto("http://proto.test/prototype/");
     const out = await page.evaluate(() => {

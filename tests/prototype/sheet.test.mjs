@@ -10,7 +10,7 @@ it("draws what the core wants, its recipe and what it gives, for every stage", a
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.route("**/*", (route) =>
-      route.request().url().startsWith("http://proto.test") ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort(),
+      new URL(route.request().url()).origin === "http://proto.test" ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort(),
     );
     await page.goto("http://proto.test/prototype/");
     const stages = await page.evaluate(() => {

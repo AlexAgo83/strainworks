@@ -8,7 +8,7 @@ it("runs a worm round a loop of big tiles and loads it from a silo", async () =>
     const page = await browser.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.route("**/*", (route) => (route.request().url().startsWith("http://proto.test") ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort()));
+    await page.route("**/*", (route) => (new URL(route.request().url()).origin === "http://proto.test" ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort()));
     await page.goto("http://proto.test/prototype/");
     const out = await page.evaluate(() => {
       begin();
@@ -53,7 +53,7 @@ it("empties an unloading 2 by 2 silo on every free side, not only round its firs
   const browser = await launch();
   try {
     const page = await browser.newPage();
-    await page.route("**/*", (route) => (route.request().url().startsWith("http://proto.test") ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort()));
+    await page.route("**/*", (route) => (new URL(route.request().url()).origin === "http://proto.test" ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort()));
     await page.goto("http://proto.test/prototype/");
     const out = await page.evaluate(() => {
       begin();

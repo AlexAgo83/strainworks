@@ -9,7 +9,7 @@ it("breaches-and-damage behaves as the recorded prototype", async () => {
   try {
     const page = await browser.newPage({viewport:{width:375,height:700},hasTouch:true}), errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.route('**/*', r => r.request().url().startsWith('http://proto.test') ? r.fulfill({body:html,contentType:'text/html'}) : r.abort());
+    await page.route('**/*', r => new URL(r.request().url()).origin === 'http://proto.test' ? r.fulfill({body:html,contentType:'text/html'}) : r.abort());
     await page.goto('http://proto.test/');
     report('rules', JSON.stringify(await page.evaluate(() => {
       const out = {}, run = (s,each) => { for (let i=0;i<s*20 && !G.over;i++){ each?.(); step(STEP); } };
@@ -102,7 +102,7 @@ it("drops the opening message that says the breaches sleep once one wakes", asyn
     const page = await browser.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.route("**/*", (r) => (r.request().url().startsWith("http://proto.test") ? r.fulfill({ body: pageHTML(), contentType: "text/html" }) : r.abort()));
+    await page.route("**/*", (r) => (new URL(r.request().url()).origin === "http://proto.test" ? r.fulfill({ body: pageHTML(), contentType: "text/html" }) : r.abort()));
     await page.goto("http://proto.test/prototype/");
     const out = await page.evaluate(() => {
       begin();

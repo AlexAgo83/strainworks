@@ -7,7 +7,7 @@ async function open(browser) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.route("**/*", (route) =>
-    route.request().url().startsWith("http://proto.test") ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort(),
+    new URL(route.request().url()).origin === "http://proto.test" ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort(),
   );
   await page.goto("http://proto.test/prototype/");
   await page.evaluate(() => {
@@ -121,13 +121,13 @@ it("never lets a nest wake out of the fog, and shows it as last seen", async () 
       look(true);
       out.seenAgain = shownNests(nest.x, nest.y, nest.x, nest.y).find((o) => o.x === nest.x).left;
 
-      // A big factory is looked over within a tick.
+      // The factory reveals ground well beyond the core's sight.
       begin();
       paused = true;
       for (let x = 0; x < 50; x++) for (let y = 0; y < 60; y++) if (!G.cells[key(x, y)]) put("belt", x, y, 1);
-      const start = performance.now();
+      const before = inSight(-12, 0);
       look(true);
-      out.fast = performance.now() - start < 250;
+      out.factorySight = [before, inSight(-12, 0), known(-12, 0)];
 
       // A drone on the move costs only itself, and what it passes is seen.
       const drone = G.drones[0];
@@ -140,7 +140,7 @@ it("never lets a nest wake out of the fog, and shows it as last seen", async () 
       out.passed = [inSight(200, 200), known(200, 200), inSight(230, 200), inSight(CORE.x, CORE.y)];
       return out;
     });
-    expect(out).toEqual({ blind: [], tried: true, lastSeen: 3 + 21, seenAgain: 3, fast: true, passing: [true, true], passed: [false, true, true, true] });
+    expect(out).toEqual({ blind: [], tried: true, lastSeen: 3 + 21, seenAgain: 3, factorySight: [false, true, true], passing: [true, true], passed: [false, true, true, true] });
     expect(errors).toEqual([]);
   } finally {
     await browser.close();

@@ -9,7 +9,7 @@ it("construction-and-repair behaves as the recorded prototype", async () => {
   try {
     const page = await browser.newPage({viewport:{width:375,height:700},hasTouch:true}), errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.route('**/*', r => r.request().url().startsWith('http://proto.test') ? r.fulfill({body:html,contentType:'text/html'}) : r.abort());
+    await page.route('**/*', r => new URL(r.request().url()).origin === 'http://proto.test' ? r.fulfill({body:html,contentType:'text/html'}) : r.abort());
     await page.goto('http://proto.test/');
     await page.evaluate(() => { begin(); paused=true; G.breaches=[]; G.dna=10000; tool='turret'; for (let x=10;x<20;x++) place(x,80); refresh(); });
     await page.waitForTimeout(1200);

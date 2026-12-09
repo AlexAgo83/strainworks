@@ -9,7 +9,7 @@ it("draws every building in odd states and cleans an arm's null hand on load", a
     const page = await browser.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.route("**/*", (route) => (route.request().url().startsWith("http://proto.test") ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort()));
+    await page.route("**/*", (route) => (new URL(route.request().url()).origin === "http://proto.test" ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort()));
     await page.goto("http://proto.test/prototype/");
     const out = await page.evaluate(() => {
       begin();

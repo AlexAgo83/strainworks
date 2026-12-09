@@ -10,7 +10,7 @@ it("moves, picks, opens, dismantles and rebinds as players asked", async () => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.route("**/*", (route) => (route.request().url().startsWith("http://proto.test") ? route.fulfill({ body: html, contentType: "text/html" }) : route.abort()));
+    await page.route("**/*", (route) => (new URL(route.request().url()).origin === "http://proto.test" ? route.fulfill({ body: html, contentType: "text/html" }) : route.abort()));
     await page.goto("http://proto.test/");
     // A belt of rank 2 facing down, in the middle of the screen.
     const spot = await page.evaluate(() => {

@@ -9,7 +9,7 @@ it("moves the camera with the arrows and pauses with Space", async () => {
     const page = await browser.newPage({ viewport: { width: 900, height: 700 } });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.route("**/*", (route) => (route.request().url().startsWith("http://proto.test") ? route.fulfill({ body: html, contentType: "text/html" }) : route.abort()));
+    await page.route("**/*", (route) => (new URL(route.request().url()).origin === "http://proto.test" ? route.fulfill({ body: html, contentType: "text/html" }) : route.abort()));
     await page.goto("http://proto.test/");
     await page.evaluate(() => {
       begin();

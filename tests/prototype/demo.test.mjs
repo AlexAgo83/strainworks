@@ -12,9 +12,10 @@ it("moves a game off the demo hexagon and opens the demo fresh without saving it
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.route("**/*", (route) => {
-      const url = route.request().url();
-      if (url.endsWith("/demo.js")) return route.fulfill({ body: demo, contentType: "application/javascript" });
-      return url.startsWith("http://proto.test") ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort();
+      const url = new URL(route.request().url());
+      if (url.origin !== "http://proto.test") return route.abort();
+      if (url.pathname === "/prototype/demo.js") return route.fulfill({ body: demo, contentType: "application/javascript" });
+      return route.fulfill({ body: pageHTML(), contentType: "text/html" });
     });
     await page.goto("http://proto.test/prototype/");
     const out = await page.evaluate(async () => {

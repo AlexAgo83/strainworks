@@ -9,7 +9,7 @@ it("opens gates on levels and threats and lets a console choose the priority", a
     const page = await browser.newPage({ line: false });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.route("**/*", (route) => (route.request().url().startsWith("http://proto.test") ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort()));
+    await page.route("**/*", (route) => (new URL(route.request().url()).origin === "http://proto.test" ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort()));
     await page.goto("http://proto.test/prototype/");
     const out = await page.evaluate(() => {
       begin();
@@ -138,7 +138,7 @@ it("gives a wired sorter the gate's tools: what it reads, when it sorts, its bat
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, line: false });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.route("**/*", (route) => (route.request().url().startsWith("http://proto.test") ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort()));
+    await page.route("**/*", (route) => (new URL(route.request().url()).origin === "http://proto.test" ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort()));
     await page.goto("http://proto.test/prototype/");
     const buttons = () => page.evaluate(() => [...document.querySelectorAll("#actions button")].map((b) => b.textContent));
     await page.evaluate(() => {

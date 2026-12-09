@@ -1126,7 +1126,15 @@ export const station3d = {st:null, loading:false};
 // The title's letters and helix, made once.
 (() => {
   const h1 = $('brand').querySelector('h1');
-  h1.innerHTML = [...h1.textContent].map((c, i) => `<span class="l" aria-hidden="true" style="--i:${i}">${c}</span>`).join('');
+  const letters = [...h1.textContent].map((c, i) => {
+    const span = document.createElement('span');
+    span.className = 'l';
+    span.setAttribute('aria-hidden', 'true');
+    span.style.setProperty('--i', String(i));
+    span.textContent = c;
+    return span;
+  });
+  h1.replaceChildren(...letters);
   // The strands drawn three periods wider than shown, so sliding one period loops without a seam.
   const strand = k => { let d = ''; for (let x = 0; x <= 150; x += 1.5) d += `${x ? 'L' : 'M'}${x} ${(11 + Math.sin(x / 100 * Math.PI * 6 + k * Math.PI) * 8).toFixed(2)}`; return d; };
   h1.insertAdjacentHTML('afterend', `<svg class="helix" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><clipPath id="helix-in"><rect width="100" height="22"/></clipPath><g clip-path="url(#helix-in)"><path class="a" d="${strand(0)}"/><path class="b" d="${strand(1)}"/></g></svg>`);
@@ -1233,7 +1241,14 @@ export const MUSIC = {
   fight:['music/strainworks_music_03.mp3', 'music/strainworks_fight_a_1.mp3', 'music/strainworks_fight_b_1.mp3', 'music/strainworks_fight_a_2.mp3', 'music/strainworks_fight_b_2.mp3', 'music/strainworks_fight_c_2.mp3', 'music/strainworks_fight_d_1.mp3', 'music/strainworks_fight_d_2.mp3', 'music/strainworks_fight_e_1.mp3', 'music/strainworks_fight_e_2.mp3'],
 };
 // The music draws its own chance, so the game's seeded Math.random is left alone.
-export const musicRandom = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+export const musicRandom = n => {
+  const draw = new Uint32Array(1);
+  // Keep the bits needed for the range and redraw if they fall outside it.
+  const mask = 2 ** Math.ceil(Math.log2(n)) - 1;
+  let index;
+  do { index = (crypto.getRandomValues(draw)[0] & mask) >>> 0; } while (index >= n);
+  return index;
+};
 export const shuffleCalm = () => shuffleMusic(MUSIC.calm);
 shuffleCalm();
 shuffleMusic(MUSIC.fight);
@@ -1260,7 +1275,12 @@ for (const a of music.players) {
   a.preload = 'auto';
   // A calm piece played to its end hands over to the other.
   a.addEventListener('ended', () => {
-    if (MUSIC.theme.includes(music.src)) { music.theme = (music.theme + 1) % MUSIC.theme.length; musicTick(); return; }
+    if (MUSIC.theme.includes(music.src)) {
+      music.theme++;
+      if (music.theme === MUSIC.theme.length) music.theme = 0;
+      musicTick();
+      return;
+    }
     if (!MUSIC.calm.includes(music.src)) return;
     music.calm++;
     if (music.calm >= MUSIC.calm.length) { music.calm = 0; shuffleCalm(); }

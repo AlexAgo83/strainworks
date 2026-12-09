@@ -9,7 +9,7 @@ it("shows the goal once on a first game, made of the game's pictures, and again 
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, planet: true, intro: true });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.route("**/*", (route) => (route.request().url().startsWith("http://proto.test") ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort()));
+    await page.route("**/*", (route) => (new URL(route.request().url()).origin === "http://proto.test" ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort()));
     await page.goto("http://proto.test/prototype/");
     await page.locator("#slot-actions button", { hasText: "Fonder" }).click();
     await page.waitForFunction(() => !orbit.on);
@@ -56,7 +56,7 @@ it("starts a new game on the core alone, the view centred on it", async () => {
   const browser = await launch();
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, line: false });
-    await page.route("**/*", (route) => (route.request().url().startsWith("http://proto.test") ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort()));
+    await page.route("**/*", (route) => (new URL(route.request().url()).origin === "http://proto.test" ? route.fulfill({ body: pageHTML(), contentType: "text/html" }) : route.abort()));
     await page.goto("http://proto.test/prototype/");
     const start = await page.evaluate(() => {
       begin();

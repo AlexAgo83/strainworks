@@ -9,7 +9,7 @@ it("belt-motion behaves as the recorded prototype", async () => {
   try {
     const page = await browser.newPage({viewport:{width:700,height:700}}), errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.route('**/*', r => r.request().url().startsWith('http://proto.test') ? r.fulfill({body:html,contentType:'text/html'}) : r.abort());
+    await page.route('**/*', r => new URL(r.request().url()).origin === 'http://proto.test' ? r.fulfill({body:html,contentType:'text/html'}) : r.abort());
     await page.goto('http://proto.test/');
     for (const speedup of [1,3]) report(`x${speedup}`, JSON.stringify(await page.evaluate(speedup => {
       fresh(); paused = true; G.breaches = [];
