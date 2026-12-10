@@ -23,12 +23,12 @@
     "check": "npm run check:versions && npm run lint && npm run typecheck && npm test && npm run logics:validate"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.8",
+    "@biomejs/biome": "^2.6.10",
     "@grifhinz/logics-manager": "^2.24.7",
-    "babylonjs": "9.37.1",
-    "playwright": "1.65.1",
+    "babylonjs": "9.38.1",
+    "playwright": "1.65.2",
     "typescript": "^7.0.2",
-    "vite": "^8.3.8",
+    "vite": "^8.4.1",
     "vitest": "^4.1.11"
   }
 }
